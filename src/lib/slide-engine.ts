@@ -49,7 +49,10 @@ export function initSlideEngine(slides: Slide[]): void {
   }
 
   function updateDots(index: number): void {
-    dotEls.forEach((dot, i) => dot.classList.toggle('is-active', i === index))
+    dotEls.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === index)
+      dot.classList.toggle('is-visited', i < index)
+    })
   }
 
   // ─── Diagram actions ───────────────────────────────────

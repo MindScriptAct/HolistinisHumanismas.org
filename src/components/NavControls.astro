@@ -68,28 +68,32 @@ const { totalSlides } = Astro.props
 .nav-dots {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  max-height: 60vh;
-  overflow: hidden;
+  gap: 3px;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
 .nav-dot {
-  width: 8px;
-  height: 8px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   border: none;
   background: var(--color-border);
   cursor: pointer;
-  transition: background 200ms, transform 200ms;
+  transition: background 200ms, transform 200ms, width 200ms, height 200ms;
   padding: 0;
+  display: block;
+}
+
+.nav-dot.is-visited {
+  background: var(--color-ink-faint);
 }
 
 .nav-dot.is-active {
   background: var(--color-ink-soft);
-  transform: scale(1.3);
+  width: 7px;
+  height: 7px;
 }
 
 .nav-dot:hover:not(.is-active) {
