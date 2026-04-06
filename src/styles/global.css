@@ -1,0 +1,91 @@
+/* src/styles/global.css */
+
+/* ─── Fonts ─────────────────────────────────────── */
+@import '@fontsource/eb-garamond/400.css';
+@import '@fontsource/eb-garamond/400-italic.css';
+@import '@fontsource/eb-garamond/600.css';
+
+/* ─── Custom Properties ─────────────────────────── */
+:root {
+  --color-bg:         #faf8f2;
+  --color-ink:        #2c2416;
+  --color-ink-soft:   #6a5a40;
+  --color-ink-faint:  #b0a080;
+  --color-border:     #d8d0b8;
+
+  /* Diagram layer colours */
+  --color-world-bg:        #e8f0e4;
+  --color-world-border:    #8aaa80;
+  --color-world-chip:      #8aaa80;
+  --color-community-bg:    #f5e8c4;
+  --color-community-border:#c8a040;
+  --color-community-chip:  #c8a040;
+  --color-bonds-bg:        #fce8d8;
+  --color-bonds-border:    #d06830;
+  --color-bonds-chip:      #d06830;
+  --color-self-bg:         #3a2010;
+  --color-self-border:     #5a3018;
+  --color-self-chip-bg:    #f8e8d0;
+  --color-self-chip-text:  #3a2010;
+
+  --font-serif: 'EB Garamond', Georgia, serif;
+  --titlebar-h: 52px;
+}
+
+/* ─── Reset ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden; /* page does not scroll — slides handle all navigation */
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Title bar ──────────────────────────────────── */
+.titlebar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--titlebar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  z-index: 100;
+}
+
+.titlebar__name {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.titlebar__lang {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  padding: 4px 10px;
+  border-radius: 2px;
+  transition: color 150ms, border-color 150ms;
+}
+
+.titlebar__lang:hover {
+  color: var(--color-ink);
+  border-color: var(--color-ink-soft);
+}
+
+/* ─── Main layout ────────────────────────────────── */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding-top: var(--titlebar-h);
+}
