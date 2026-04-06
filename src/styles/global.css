@@ -18,7 +18,7 @@
   --color-world-border:    #8aaa80;
   --color-world-chip:      #8aaa80;
   --color-community-bg:    #f5e8c4;
-  --color-community-border:#c8a040;
+  --color-community-border: #c8a040;
   --color-community-chip:  #c8a040;
   --color-bonds-bg:        #fce8d8;
   --color-bonds-border:    #d06830;
@@ -86,6 +86,6 @@ html, body {
 .page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  padding-top: var(--titlebar-h);
+  height: calc(100vh - var(--titlebar-h));
+  margin-top: var(--titlebar-h);
 }
