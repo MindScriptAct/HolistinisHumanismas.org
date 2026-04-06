@@ -205,6 +205,22 @@ export function initSlideEngine(slides: Slide[]): void {
       // instant jump: rebuild diagram state then apply without animation
       diagramState.restoreToIndex(slides, targetIndex)
 
+      // Reset final-reveal DOM in case it was previously triggered
+      const stage = document.getElementById('diagram-stage')!
+      slideArea.style.display = ''
+      slideArea.style.opacity = ''
+      slideArea.style.transition = ''
+      diagramBuild.style.display = ''
+      stage.style.flex = ''
+      stage.style.transition = ''
+      diagramFinal.classList.remove('is-visible')
+      diagramFinal.setAttribute('aria-hidden', 'true')
+      diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => {
+        el.style.opacity = ''
+        el.style.transform = ''
+        el.style.transition = ''
+      })
+
       // Reset all build-view DOM
       diagramBuild.querySelectorAll<HTMLElement>('.diagram-layer').forEach(el => {
         el.classList.remove('is-active', 'is-complete', 'is-pushed')
