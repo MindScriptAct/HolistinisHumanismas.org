@@ -1,0 +1,148 @@
+---
+// src/components/Slideshow.astro
+import NavControls from './NavControls.astro'
+import DiagramStage from './DiagramStage.astro'
+import type { Slide, UiStrings } from '../i18n/types'
+
+interface Props {
+  slides: Slide[]
+  ui: UiStrings
+}
+
+const { slides, ui } = Astro.props
+---
+
+<div class="slideshow">
+
+  <!-- Slide area: 70vh -->
+  <div class="slide-area" id="slide-area">
+    {slides.map((slide, i) => (
+      <article
+        class={`slide slide--${slide.type}`}
+        data-index={i}
+        id={`slide-${slide.id}`}
+        aria-hidden={i !== 0 ? 'true' : 'false'}
+      >
+        {slide.type === 'part' && (
+          <p class="slide__part-label">{slide.title}</p>
+        )}
+        <h2 class="slide__title">{slide.title}</h2>
+        {slide.subtitle && (
+          <p class="slide__subtitle">{slide.subtitle}</p>
+        )}
+        {slide.body && (
+          <p class="slide__body" set:html={slide.body} />
+        )}
+      </article>
+    ))}
+
+    <p class="scroll-hint" id="scroll-hint">{ui.scrollHint} ↓</p>
+  </div>
+
+  <DiagramStage slides={slides} />
+  <NavControls totalSlides={slides.length} />
+</div>
+
+<!-- Pass slide data to the engine via JSON element (define:vars disables import in same script) -->
+<script type="application/json" id="slides-data" set:text={JSON.stringify(slides)} />
+
+<script>
+  import { initSlideEngine } from '../lib/slide-engine'
+  import type { Slide } from '../i18n/types'
+  const raw = document.getElementById('slides-data')?.textContent ?? '[]'
+  initSlideEngine(JSON.parse(raw) as Slide[])
+</script>
+
+<style>
+/* ─── Slideshow container ────────────────────────── */
+.slideshow {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ─── Slide area ─────────────────────────────────── */
+.slide-area {
+  flex: 0 0 70vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ─── Individual slide ───────────────────────────── */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 4rem 3rem 3rem; /* right padding for nav controls */
+  opacity: 0;
+  transform: translateY(0);
+  pointer-events: none;
+  transition:
+    opacity var(--slide-transition, 300ms) ease-out,
+    transform var(--slide-transition, 300ms) ease-out;
+}
+
+.slide--active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.slide--exit-up   { opacity: 0; transform: translateY(-40px); }
+.slide--exit-down { opacity: 0; transform: translateY( 40px); }
+
+.slide--enter-up   { opacity: 0; transform: translateY( 40px); }
+.slide--enter-down { opacity: 0; transform: translateY(-40px); }
+
+/* ─── Slide content typography ───────────────────── */
+.slide__part-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+  margin-bottom: 0.5rem;
+}
+
+.slide__title {
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--color-ink);
+  margin-bottom: 0.75rem;
+}
+
+.slide--intro .slide__title,
+.slide--reveal .slide__title {
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+}
+
+.slide--capstone .slide__title {
+  font-style: italic;
+}
+
+.slide__subtitle {
+  font-size: 1rem;
+  color: var(--color-ink-soft);
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+.slide__body {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--color-ink-soft);
+  max-width: 52ch;
+}
+
+/* ─── Scroll hint ────────────────────────────────── */
+.scroll-hint {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 3rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-faint);
+  transition: opacity 600ms ease;
+}
+</style>
