@@ -46,7 +46,7 @@ const { slides, ui } = Astro.props
 </div>
 
 <!-- Pass slide data to the engine via JSON element (define:vars disables import in same script) -->
-<script type="application/json" id="slides-data" set:text={JSON.stringify(slides)} />
+<script type="application/json" id="slides-data" set:html={JSON.stringify(slides)} />
 
 <script>
   import { initSlideEngine } from '../lib/slide-engine'
