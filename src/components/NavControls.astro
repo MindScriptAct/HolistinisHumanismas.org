@@ -13,16 +13,17 @@ const { totalSlides } = Astro.props
     </svg>
   </button>
 
-  <div class="nav-dots" id="nav-dots" role="list">
+  <ul class="nav-dots" id="nav-dots" role="list">
     {Array.from({ length: totalSlides }).map((_, i) => (
-      <button
-        class="nav-dot"
-        data-index={i}
-        aria-label={`Go to slide ${i + 1}`}
-        role="listitem"
-      />
+      <li>
+        <button
+          class="nav-dot"
+          data-index={i}
+          aria-label={`Go to slide ${i + 1}`}
+        ></button>
+      </li>
     ))}
-  </div>
+  </ul>
 
   <button class="nav-arrow nav-arrow--down" id="nav-down" aria-label="Next slide">
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -70,6 +71,9 @@ const { totalSlides } = Astro.props
   gap: 5px;
   max-height: 60vh;
   overflow: hidden;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 .nav-dot {
