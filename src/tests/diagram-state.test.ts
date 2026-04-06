@@ -55,7 +55,7 @@ describe('DiagramState', () => {
     expect(state.getLayer('self').domains).toEqual(['Body', 'Mind'])
   })
 
-  it('restoreToIndex stops at target index (exclusive of later slides)', () => {
+  it('restoreToIndex includes target slide and excludes slides after it', () => {
     const slides: Partial<Slide>[] = [
       { diagramAction: null },
       { diagramAction: { type: 'add-platform', layer: 'self' } },
