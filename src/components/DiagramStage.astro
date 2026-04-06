@@ -22,7 +22,13 @@ for (const slide of slides) {
 ---
 
 <div class="diagram-stage" id="diagram-stage">
-  <!-- Build View -->
+  <!--
+    BUILD VIEW
+    Engine contracts:
+    - Toggle aria-hidden="false" on a layer when adding is-active; restore to "true" when removing it.
+    - Class sequence for push-off: layer has is-active → engine removes is-active, adds is-pushed
+      (the transition animates from translateY(0) back to translateY(110%)).
+  -->
   <div class="diagram-build" id="diagram-build">
     <div class="diagram-layer diagram-layer--self" data-layer="self" aria-hidden="true">
       <div class="layer-body">
@@ -133,6 +139,8 @@ for (const slide of slides) {
     justify-content: center;
   }
 
+  /* Engine contract: inject chip elements with class="domain-chip" into [data-chips-for] containers.
+     Chips start hidden (opacity: 0). Add "is-visible" to animate them in. */
   .domain-chip {
     padding: 3px 10px;
     border-radius: 3px;
