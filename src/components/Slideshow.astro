@@ -41,7 +41,7 @@ const { slides, ui } = Astro.props
     <p class="scroll-hint" id="scroll-hint">{ui.scrollHint} ↓</p>
   </div>
 
-  <DiagramStage slides={slides} />
+  <DiagramStage slides={slides} layers={ui.layers} />
   <NavControls totalSlides={slides.length} />
 </div>
 

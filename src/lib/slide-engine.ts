@@ -188,6 +188,39 @@ export function initSlideEngine(slides: Slide[]): void {
     })
   }
 
+  // ─── Diagram DOM restore ───────────────────────────────
+  // Resets all diagram DOM to clean state then replays actions 0..targetIndex instantly.
+  // Used for both backward navigation and dot-click instant jumps.
+  function restoreDiagramDOM(targetIndex: number): void {
+    const stage = document.getElementById('diagram-stage')!
+    // Reset final-reveal state
+    slideArea.style.display = ''
+    slideArea.style.opacity = ''
+    slideArea.style.transition = ''
+    diagramBuild.style.display = ''
+    stage.style.flex = ''
+    stage.style.transition = ''
+    diagramFinal.classList.remove('is-visible')
+    diagramFinal.setAttribute('aria-hidden', 'true')
+    diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => {
+      el.style.opacity = ''
+      el.style.transform = ''
+      el.style.transition = ''
+    })
+    // Reset build-view layers
+    diagramBuild.querySelectorAll<HTMLElement>('.diagram-layer').forEach(el => {
+      el.classList.remove('is-active', 'is-complete', 'is-pushed')
+    })
+    diagramBuild.querySelectorAll<HTMLElement>('.domain-chips').forEach(el => {
+      el.innerHTML = ''
+    })
+    // Rebuild state and replay actions
+    diagramState.reset()
+    for (let i = 0; i <= targetIndex; i++) {
+      applyDiagramAction(i, true)
+    }
+  }
+
   // ─── Navigation ────────────────────────────────────────
   function goTo(targetIndex: number, instant = false): void {
     if (isTransitioning && !instant) return
@@ -199,41 +232,18 @@ export function initSlideEngine(slides: Slide[]): void {
     if (!instant) {
       isTransitioning = true
       activateSlide(targetIndex, direction)
-      applyDiagramAction(targetIndex, false)
+      if (direction === 'forward') {
+        // Forward: apply the action of the slide we're entering
+        applyDiagramAction(targetIndex, false)
+      } else {
+        // Backward: instantly restore diagram to the target state.
+        // Applying the target slide's action again would duplicate chips;
+        // instead we replay from scratch up to targetIndex.
+        restoreDiagramDOM(targetIndex)
+      }
       setTimeout(() => { isTransitioning = false }, DEBOUNCE_MS)
     } else {
-      // instant jump: rebuild diagram state then apply without animation
-      diagramState.restoreToIndex(slides, targetIndex)
-
-      // Reset final-reveal DOM in case it was previously triggered
-      const stage = document.getElementById('diagram-stage')!
-      slideArea.style.display = ''
-      slideArea.style.opacity = ''
-      slideArea.style.transition = ''
-      diagramBuild.style.display = ''
-      stage.style.flex = ''
-      stage.style.transition = ''
-      diagramFinal.classList.remove('is-visible')
-      diagramFinal.setAttribute('aria-hidden', 'true')
-      diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => {
-        el.style.opacity = ''
-        el.style.transform = ''
-        el.style.transition = ''
-      })
-
-      // Reset all build-view DOM
-      diagramBuild.querySelectorAll<HTMLElement>('.diagram-layer').forEach(el => {
-        el.classList.remove('is-active', 'is-complete', 'is-pushed')
-      })
-      diagramBuild.querySelectorAll<HTMLElement>('.domain-chips').forEach(el => {
-        el.innerHTML = ''
-      })
-
-      // Re-apply all diagram actions up to target instantly
-      for (let i = 0; i <= targetIndex; i++) {
-        applyDiagramAction(i, true)
-      }
-
+      restoreDiagramDOM(targetIndex)
       slideEls.forEach((el, i) => {
         el.classList.toggle('slide--active', i === targetIndex)
         el.classList.remove('slide--exit-up', 'slide--exit-down', 'slide--enter-up', 'slide--enter-down')

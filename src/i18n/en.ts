@@ -6,6 +6,12 @@ export const ui: UiStrings = {
   langToggleLabel: 'LT',
   langToggleHref: '/',
   scrollHint: 'Scroll to explore',
+  layers: {
+    self: 'THE SELF',
+    relationships: 'THE BONDS',
+    community: 'THE COMMUNITY',
+    world: 'THE WORLD',
+  },
 }
 
 export const slides: Slide[] = [

@@ -3,9 +3,10 @@ import type { DiagramLayer, Slide } from '../i18n/types'
 
 interface Props {
   slides: Slide[]
+  layers: Record<DiagramLayer, string>
 }
 
-const { slides } = Astro.props
+const { slides, layers } = Astro.props
 
 const layerDomains: Record<DiagramLayer, string[]> = {
   self: [],
@@ -25,32 +26,33 @@ for (const slide of slides) {
   <!--
     BUILD VIEW
     Engine contracts:
-    - Toggle aria-hidden="false" on a layer when adding is-active; restore to "true" when removing it.
     - Class sequence for push-off: layer has is-active → engine removes is-active, adds is-pushed
       (the transition animates from translateY(0) back to translateY(110%)).
+    - Engine contract: inject chip elements with class="domain-chip" into [data-chips-for] containers.
+      Chips start hidden (opacity: 0). Add "is-visible" to animate them in.
   -->
   <div class="diagram-build" id="diagram-build">
     <div class="diagram-layer diagram-layer--self" data-layer="self" aria-hidden="true">
       <div class="layer-body">
-        <p class="layer-title">THE SELF</p>
+        <p class="layer-title">{layers.self}</p>
         <div class="domain-chips" data-chips-for="self"></div>
       </div>
     </div>
     <div class="diagram-layer diagram-layer--bonds" data-layer="relationships" aria-hidden="true">
       <div class="layer-body">
-        <p class="layer-title">THE BONDS</p>
+        <p class="layer-title">{layers.relationships}</p>
         <div class="domain-chips" data-chips-for="relationships"></div>
       </div>
     </div>
     <div class="diagram-layer diagram-layer--community" data-layer="community" aria-hidden="true">
       <div class="layer-body">
-        <p class="layer-title">THE COMMUNITY</p>
+        <p class="layer-title">{layers.community}</p>
         <div class="domain-chips" data-chips-for="community"></div>
       </div>
     </div>
     <div class="diagram-layer diagram-layer--world" data-layer="world" aria-hidden="true">
       <div class="layer-body">
-        <p class="layer-title">THE WORLD</p>
+        <p class="layer-title">{layers.world}</p>
         <div class="domain-chips" data-chips-for="world"></div>
       </div>
     </div>
@@ -59,22 +61,22 @@ for (const slide of slides) {
   <!-- Final View -->
   <div class="diagram-final" id="diagram-final" aria-hidden="true">
     <div class="final-layer final-layer--world">
-      <p class="final-layer__title">THE WORLD</p>
+      <p class="final-layer__title">{layers.world}</p>
       <div class="final-layer__chips">
         {layerDomains.world.map(d => <span>{d}</span>)}
       </div>
       <div class="final-layer final-layer--community">
-        <p class="final-layer__title">THE COMMUNITY</p>
+        <p class="final-layer__title">{layers.community}</p>
         <div class="final-layer__chips">
           {layerDomains.community.map(d => <span>{d}</span>)}
         </div>
         <div class="final-layer final-layer--bonds">
-          <p class="final-layer__title">THE BONDS</p>
+          <p class="final-layer__title">{layers.relationships}</p>
           <div class="final-layer__chips">
             {layerDomains.relationships.map(d => <span>{d}</span>)}
           </div>
           <div class="final-layer final-layer--self">
-            <p class="final-layer__title">THE SELF</p>
+            <p class="final-layer__title">{layers.self}</p>
             <div class="final-layer__chips">
               {layerDomains.self.map(d => <span>{d}</span>)}
             </div>
@@ -101,54 +103,71 @@ for (const slide of slides) {
     inset: 0;
   }
 
+  /* Foundation block: anchored to bottom, sized by content, not full-area fill */
   .diagram-layer {
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem 2rem;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.7rem 2rem 0.85rem;
     transform: translateY(110%);
     transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 4px 4px 0 0;
+    border-radius: 3px 3px 0 0;
+    /* No background in initial off-screen state — appears when activated */
   }
 
-  .diagram-layer.is-active   { transform: translateY(0); }
-  .diagram-layer.is-pushed   { transform: translateY(110%); transition: transform 500ms ease-in; }
-  .diagram-layer.is-complete { outline: 2px solid currentColor; outline-offset: -4px; }
+  .diagram-layer.is-active { transform: translateY(0); }
+  .diagram-layer.is-pushed { transform: translateY(110%); transition: transform 500ms ease-in; }
 
-  .diagram-layer--self      { background: var(--color-self-bg);      color: var(--color-self-chip-bg); }
-  .diagram-layer--bonds     { background: var(--color-bonds-bg);     color: var(--color-bonds-border); }
-  .diagram-layer--community { background: var(--color-community-bg); color: var(--color-community-border); }
-  .diagram-layer--world     { background: var(--color-world-bg);     color: var(--color-world-border); }
+  /* Background and border appear only once the layer enters the diagram */
+  .diagram-layer--self.is-active,
+  .diagram-layer--self.is-pushed      { background: var(--color-self-bg);      border-top: 2px solid var(--color-self-border); }
+  .diagram-layer--bonds.is-active,
+  .diagram-layer--bonds.is-pushed     { background: var(--color-bonds-bg);     border-top: 2px solid var(--color-bonds-border); }
+  .diagram-layer--community.is-active,
+  .diagram-layer--community.is-pushed { background: var(--color-community-bg); border-top: 2px solid var(--color-community-border); }
+  .diagram-layer--world.is-active,
+  .diagram-layer--world.is-pushed     { background: var(--color-world-bg);     border-top: 2px solid var(--color-world-border); }
+
+  /* Completion outline — inset ring around the foundation block */
+  .diagram-layer--self.is-complete      { box-shadow: inset 0 0 0 2px var(--color-self-border); }
+  .diagram-layer--bonds.is-complete     { box-shadow: inset 0 0 0 2px var(--color-bonds-border); }
+  .diagram-layer--community.is-complete { box-shadow: inset 0 0 0 2px var(--color-community-border); }
+  .diagram-layer--world.is-complete     { box-shadow: inset 0 0 0 2px var(--color-world-border); }
+
+  /* Text color for layer title and chip context */
+  .diagram-layer--self      { color: var(--color-self-chip-bg); }
+  .diagram-layer--bonds     { color: var(--color-bonds-border); }
+  .diagram-layer--community { color: var(--color-community-border); }
+  .diagram-layer--world     { color: var(--color-world-border); }
 
   .layer-body { text-align: center; width: 100%; }
 
   .layer-title {
-    font-size: 0.65rem;
-    letter-spacing: 0.18em;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    margin-bottom: 0.6rem;
-    opacity: 0.85;
+    margin-bottom: 0.55rem;
+    opacity: 0.7;
   }
 
   .domain-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
     justify-content: center;
   }
 
-  /* Engine contract: inject chip elements with class="domain-chip" into [data-chips-for] containers.
-     Chips start hidden (opacity: 0). Add "is-visible" to animate them in. */
+  /* Domain blocks — physical tile appearance */
   .domain-chip {
-    padding: 3px 10px;
-    border-radius: 3px;
+    padding: 4px 12px 5px;
+    border-radius: 2px;
     font-size: 0.75rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     opacity: 0;
     transform: scale(0.7);
     transition: opacity 400ms ease-out, transform 400ms ease-out;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
   }
 
   .domain-chip.is-visible {
@@ -193,21 +212,21 @@ for (const slide of slides) {
   }
 
   .final-layer {
-    padding: 12px 16px 10px;
-    border-radius: 4px;
+    padding: 10px 14px 8px;
+    border-radius: 3px;
     width: 100%;
   }
 
   .final-layer--world     { background: var(--color-world-bg);     border: 2px solid var(--color-world-border); }
-  .final-layer--community { background: var(--color-community-bg); border: 2px solid var(--color-community-border); margin-top: 8px; }
-  .final-layer--bonds     { background: var(--color-bonds-bg);     border: 2px solid var(--color-bonds-border);     margin-top: 8px; }
-  .final-layer--self      { background: var(--color-self-bg);      border: 2px solid var(--color-self-border);      margin-top: 8px; }
+  .final-layer--community { background: var(--color-community-bg); border: 2px solid var(--color-community-border); margin-top: 7px; }
+  .final-layer--bonds     { background: var(--color-bonds-bg);     border: 2px solid var(--color-bonds-border);     margin-top: 7px; }
+  .final-layer--self      { background: var(--color-self-bg);      border: 2px solid var(--color-self-border);      margin-top: 7px; }
 
   .final-layer__title {
-    font-size: 0.6rem;
-    letter-spacing: 0.18em;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     text-align: center;
   }
   .final-layer--world     .final-layer__title { color: var(--color-world-border); }
@@ -218,15 +237,16 @@ for (const slide of slides) {
   .final-layer__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px;
     justify-content: center;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
 
   .final-layer__chips span {
-    padding: 2px 9px;
-    border-radius: 3px;
-    font-size: 0.7rem;
+    padding: 3px 10px 4px;
+    border-radius: 2px;
+    font-size: 0.68rem;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
   }
   .final-layer--world     .final-layer__chips span { background: var(--color-world-chip);     color: #fff; }
   .final-layer--community .final-layer__chips span { background: var(--color-community-chip); color: #fff; }
