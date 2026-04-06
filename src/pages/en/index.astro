@@ -1,0 +1,9 @@
+---
+// src/pages/en/index.astro
+import Base from '../../layouts/Base.astro'
+import Slideshow from '../../components/Slideshow.astro'
+import { slides, ui } from '../../i18n/en'
+---
+<Base title={ui.siteTitle} langToggleLabel={ui.langToggleLabel} langToggleHref={ui.langToggleHref}>
+  <Slideshow slides={slides} ui={ui} />
+</Base>

@@ -1,17 +1,9 @@
 ---
-
+// src/pages/index.astro
+import Base from '../layouts/Base.astro'
+import Slideshow from '../components/Slideshow.astro'
+import { slides, ui } from '../i18n/lt'
 ---
-
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base title={ui.siteTitle} langToggleLabel={ui.langToggleLabel} langToggleHref={ui.langToggleHref}>
+  <Slideshow slides={slides} ui={ui} />
+</Base>
