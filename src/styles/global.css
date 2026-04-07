@@ -13,20 +13,34 @@
   --color-ink-faint:  #b0a080;
   --color-border:     #d8d0b8;
 
-  /* Diagram layer colours */
-  --color-world-bg:        #e8f0e4;
-  --color-world-border:    #8aaa80;
-  --color-world-chip:      #8aaa80;
-  --color-community-bg:    #f5e8c4;
-  --color-community-border: #c8a040;
-  --color-community-chip:  #c8a040;
-  --color-bonds-bg:        #fce8d8;
-  --color-bonds-border:    #d06830;
-  --color-bonds-chip:      #d06830;
-  --color-self-bg:         #3a2010;
-  --color-self-border:     #5a3018;
-  --color-self-chip-bg:    #f8e8d0;
-  --color-self-chip-text:  #3a2010;
+  /* Diagram layer colours — Set 2: Ochre · Violet · Teal · Olive */
+  /* Self: ochre — golden human warmth */
+  --color-self-bg:          #fffbf0;
+  --color-self-plank:       #584000;
+  --color-self-plank-text:  #f0c850;
+  --color-self-domain:      #c88820;
+  --color-self-domain-text: #ffffff;
+
+  /* Relationships: violet — deep resonance */
+  --color-bonds-bg:          #faf6ff;
+  --color-bonds-plank:       #3a1068;
+  --color-bonds-plank-text:  #d0a8ff;
+  --color-bonds-domain:      #8848d0;
+  --color-bonds-domain-text: #f4eeff;
+
+  /* Community: teal — open civic energy */
+  --color-community-bg:          #f0fafa;
+  --color-community-plank:       #084840;
+  --color-community-plank-text:  #80f0e0;
+  --color-community-domain:      #189898;
+  --color-community-domain-text: #e8fffe;
+
+  /* World: olive — living earth */
+  --color-world-bg:          #f7faee;
+  --color-world-plank:       #384808;
+  --color-world-plank-text:  #c8f060;
+  --color-world-domain:      #789818;
+  --color-world-domain-text: #f4ffdc;
 
   --font-serif: 'EB Garamond', Georgia, serif;
   --titlebar-h: 52px;
