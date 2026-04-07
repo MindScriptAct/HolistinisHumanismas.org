@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://holistinishumanizmas.org',
+  site: 'https://holistinishumanismas.org',
   i18n: {
     defaultLocale: 'lt',
     locales: ['lt', 'en'],
