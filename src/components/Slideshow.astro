@@ -14,7 +14,7 @@ const { slides, ui } = Astro.props
 
 <div class="slideshow">
 
-  <!-- Slide area: 70vh -->
+  <!-- Slide area: fills remaining height after diagram-stage claims its content-sized space -->
   <div class="slide-area" id="slide-area">
     {slides.map((slide, i) => (
       <article
@@ -23,18 +23,20 @@ const { slides, ui } = Astro.props
         id={`slide-${slide.id}`}
         aria-hidden={i !== 0 ? 'true' : undefined}
       >
-        {slide.type === 'part' && (
-          <p class="slide__part-label">{slide.title}</p>
-        )}
-        {slide.type !== 'part' && (
-          <h2 class="slide__title">{slide.title}</h2>
-        )}
-        {slide.subtitle && (
-          <p class="slide__subtitle">{slide.subtitle}</p>
-        )}
-        {slide.body && (
-          <p class="slide__body" set:html={slide.body} />
-        )}
+        <div class="slide__content">
+          {slide.type === 'part' && (
+            <p class="slide__part-label">{slide.title}</p>
+          )}
+          {slide.type !== 'part' && (
+            <h2 class="slide__title">{slide.title}</h2>
+          )}
+          {slide.subtitle && (
+            <p class="slide__subtitle">{slide.subtitle}</p>
+          )}
+          {slide.body && (
+            <p class="slide__body" set:html={slide.body} />
+          )}
+        </div>
       </article>
     ))}
 
@@ -65,7 +67,7 @@ const { slides, ui } = Astro.props
 
 /* ─── Slide area ─────────────────────────────────── */
 .slide-area {
-  flex: 0 0 55%;
+  flex: 1 1 0;       /* fills all space not claimed by diagram-stage */
   position: relative;
   overflow: hidden;
 }
@@ -97,6 +99,12 @@ const { slides, ui } = Astro.props
 .slide--enter-up   { opacity: 0; transform: translateY( 40px); }
 .slide--enter-down { opacity: 0; transform: translateY(-40px); }
 
+/* ─── Slide content wrapper (limits line width to 2/3 of viewport) ── */
+.slide__content {
+  width: 100%;
+  max-width: 66vw;
+}
+
 /* ─── Slide content typography ───────────────────── */
 .slide__part-label {
   font-size: clamp(2.8rem, 5vw, 4.5rem);
@@ -124,6 +132,20 @@ const { slides, ui } = Astro.props
   font-style: italic;
 }
 
+/* ─── Final-reveal title strip ───────────────────── */
+/* When the diagram fills the page, the reveal slide shrinks to a thin row
+   showing only the halved title. Padding collapses; font-size animates down. */
+.slide--reveal.is-minimized {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.slide--reveal.is-minimized .slide__title {
+  font-size: clamp(1.7rem, 3vw, 2.75rem); /* half of the normal reveal title */
+  margin-bottom: 0;
+  transition: font-size 400ms ease-out, margin-bottom 400ms ease-out;
+}
+
 .slide__subtitle {
   font-size: 1.7rem;
   color: var(--color-ink-soft);
@@ -135,7 +157,6 @@ const { slides, ui } = Astro.props
   font-size: 1.7rem;
   line-height: 1.65;
   color: var(--color-ink-soft);
-  max-width: 38ch;
 }
 
 /* ─── Scroll hint ────────────────────────────────── */
@@ -146,6 +167,6 @@ const { slides, ui } = Astro.props
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   color: var(--color-ink-faint);
-  transition: opacity 600ms ease;
+  transition: opacity 400ms ease;
 }
 </style>

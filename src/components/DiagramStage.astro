@@ -68,11 +68,12 @@ for (const slide of slides) {
 <style>
   /* ─── Diagram Stage ─────────────────────────────── */
   .diagram-stage {
-    flex: 0 0 45%;
+    flex: 0 0 auto;          /* height driven by JS via style.height */
     position: relative;
     overflow: hidden;
     border-top: 1px solid var(--color-border);
     background: var(--color-bg);
+    transition: height 300ms ease-out;
   }
 
   /* ─── Unified Diagram container ─────────────────── */
