@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C C:/aHumanistSpace/HolistinisHumanismas.org log --oneline -10)",
+      "Bash(bash \"C:/Users/raima/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/aHumanistSpace/HolistinisHumanismas.org\")",
+      "Bash(npm --version)",
+      "Bash(npm create:*)",
+      "Bash(timeout 15 npm run dev -- --host false)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(npm list:*)",
+      "Bash(grep -E \"\\(node_modules/|dist/|\\\\.astro/|^\\\\.env$|^\\\\.env\\\\.\\\\*|!\\\\.env\\\\.example|\\\\.superpowers/\\)\" .gitignore)",
+      "Bash(npm ls:*)",
+      "Bash(npx astro:*)",
+      "Bash(npm test:*)",
+      "Bash(find /c/aHumanistSpace/HolistinisHumanismas.org -name *plan* -type f)",
+      "Bash(node -e \"const en = require\\(''./src/i18n/en.ts''\\); console.log\\(''Slide count:'', en.slides.length\\)\")",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git log:*)",
+      "Bash(xargs grep:*)",
+      "Bash(/tmp/analysis.md:*)",
+      "Read(//tmp/**)",
+      "Bash(printf 'holistinishumanizmas.org')",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}
