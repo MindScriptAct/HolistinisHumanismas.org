@@ -21,6 +21,29 @@ export function initSlideEngine(slides: Slide[]): void {
     return diagramFinal.querySelector<HTMLElement>(`[data-layer="${layer}"]`)!
   }
 
+  // ─── Diagram vertical offset ───────────────────────
+  // Translates the whole diagram container down so inner layers slide below the
+  // stage's overflow:hidden boundary, revealing only the new outer layer header.
+  const LAYER_MARGIN_TOP_PX = 12  // matches margin-top on .final-layer--X.is-revealed in CSS
+
+  // Each outer layer hides its direct inner sibling (and everything inside it).
+  const INNER_LAYER: Partial<Record<DiagramLayer, DiagramLayer>> = {
+    relationships: 'self',
+    community:     'relationships',
+    world:         'community',
+  }
+
+  function setDiagramOffset(px: number, animate: boolean): void {
+    diagramFinal.style.transition = animate ? 'transform 300ms ease-out' : 'none'
+    diagramFinal.style.transform = px > 0 ? `translateY(${px}px)` : ''
+  }
+
+  function computeSlideOffset(layer: DiagramLayer): number {
+    const inner = INNER_LAYER[layer]
+    if (!inner) return 0
+    return getLayerEl(inner).offsetHeight + LAYER_MARGIN_TOP_PX
+  }
+
   // ─── Slide transitions ─────────────────────────────────
   function activateSlide(index: number, direction: 'forward' | 'backward'): void {
     const prev = slideEls[currentIndex]
@@ -56,10 +79,17 @@ export function initSlideEngine(slides: Slide[]): void {
 
     if (action.type === 'add-platform') {
       const layerEl = getLayerEl(action.layer)
+      const hasInner = !!INNER_LAYER[action.layer]
       if (instant) {
         layerEl.classList.add('is-revealed')
+        if (hasInner) setDiagramOffset(computeSlideOffset(action.layer), false)
       } else {
-        setTimeout(() => layerEl.classList.add('is-revealed'), CHIP_DELAY_MS)
+        // 1. Reveal the new layer (100ms)
+        setTimeout(() => layerEl.classList.add('is-revealed'), 100)
+        // 2. Pause 200ms after reveal, then slide inner layers out (300ms CSS transition)
+        if (hasInner) {
+          setTimeout(() => setDiagramOffset(computeSlideOffset(action.layer), true), 300)
+        }
       }
     }
 
@@ -76,6 +106,7 @@ export function initSlideEngine(slides: Slide[]): void {
       // Unified diagram: layer stays visible when completed — next layer is revealed on top
       diagramState.completeLayer(action.layer)
       diagramState.pushLayer(action.layer)
+      getLayerEl(action.layer).classList.add('is-complete')
     }
 
     if (action.type === 'final-reveal') {
@@ -100,31 +131,39 @@ export function initSlideEngine(slides: Slide[]): void {
   }
 
   function triggerFinalReveal(): void {
-    slideArea.style.transition = `opacity 400ms ease-out`
-    slideArea.style.opacity = '0'
+    const stage = document.getElementById('diagram-stage')!
 
-    setTimeout(() => {
-      slideArea.style.display = 'none'
-      const stage = document.getElementById('diagram-stage')!
-      stage.style.transition = `flex 400ms ease-out`
-      stage.style.flex = '1 1 auto'
+    // Reveal all layers and chips
+    diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => el.classList.add('is-revealed', 'is-complete'))
+    diagramFinal.querySelectorAll<HTMLElement>('.final-layer__chips span').forEach(el => el.classList.add('is-visible'))
+    diagramFinal.classList.add('is-final')
+    diagramFinal.removeAttribute('aria-hidden')
 
-      // Reveal everything not yet shown
-      diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => el.classList.add('is-revealed'))
-      diagramFinal.querySelectorAll<HTMLElement>('.final-layer__chips span').forEach(el => el.classList.add('is-visible'))
-      diagramFinal.classList.add('is-final')
-      diagramFinal.removeAttribute('aria-hidden')
-    }, 420)
+    // Slide area collapses to 0 height over 400ms.
+    // Stage is set to flex: 1 1 auto instantly (no transition) so it fills
+    // whatever space the slide area frees — the collapse drives the expansion.
+    stage.style.flex = '1 1 auto'
+    slideArea.style.transition = 'flex 400ms ease-out'
+    slideArea.style.flex = '0 0 0'
+
+    // Diagram content clears its translateY offset simultaneously — it was
+    // pushed below center, so animating to 0 makes it rise naturally to center.
+    diagramFinal.style.transition = 'transform 400ms ease-out'
+    diagramFinal.style.transform = ''
+
+    // Remove from layout after collapse completes
+    setTimeout(() => { slideArea.style.display = 'none' }, 400)
   }
 
   function triggerFinalRevealInstant(): void {
     slideArea.style.display = 'none'
     const stage = document.getElementById('diagram-stage')!
     stage.style.flex = '1 1 auto'
-    diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => el.classList.add('is-revealed'))
+    diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => el.classList.add('is-revealed', 'is-complete'))
     diagramFinal.querySelectorAll<HTMLElement>('.final-layer__chips span').forEach(el => el.classList.add('is-visible'))
     diagramFinal.classList.add('is-final')
     diagramFinal.removeAttribute('aria-hidden')
+    setDiagramOffset(0, false)  // clear any layer-slide offset, no animation
   }
 
   // ─── Diagram DOM restore ───────────────────────────────
@@ -135,13 +174,15 @@ export function initSlideEngine(slides: Slide[]): void {
     // Reset final-reveal state
     slideArea.style.display = ''
     slideArea.style.opacity = ''
+    slideArea.style.flex = ''
     slideArea.style.transition = ''
     stage.style.flex = ''
     stage.style.transition = ''
     diagramFinal.classList.remove('is-final')
     diagramFinal.setAttribute('aria-hidden', 'true')
-    // Reset all layers and chips
-    diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => el.classList.remove('is-revealed'))
+    // Reset diagram offset and all layers/chips
+    setDiagramOffset(0, false)
+    diagramFinal.querySelectorAll<HTMLElement>('.final-layer').forEach(el => el.classList.remove('is-revealed', 'is-complete'))
     diagramFinal.querySelectorAll<HTMLElement>('.final-layer__chips span').forEach(el => el.classList.remove('is-visible'))
     // Rebuild state and replay actions
     diagramState.reset()

@@ -12,6 +12,12 @@ export const ui: UiStrings = {
     community: 'THE COMMUNITY',
     world: 'THE WORLD',
   },
+  layerRoots: {
+    self: 'Who Am I?',
+    relationships: 'Who Am I With Others?',
+    community: 'Where Is My Place?',
+    world: 'What Is My Responsibility?',
+  },
 }
 
 export const slides: Slide[] = [
@@ -264,7 +270,7 @@ export const slides: Slide[] = [
   {
     id: 'final-reveal',
     type: 'reveal',
-    title: 'The Human Condition',
+    title: 'Holistic Humanism framework',
     body: '',
     diagramAction: { type: 'final-reveal' },
   },

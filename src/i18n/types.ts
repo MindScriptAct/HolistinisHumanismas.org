@@ -26,4 +26,5 @@ export interface UiStrings {
   langToggleHref: string
   scrollHint: string
   layers: Record<DiagramLayer, string>
+  layerRoots: Record<DiagramLayer, string>
 }

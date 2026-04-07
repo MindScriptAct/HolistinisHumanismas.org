@@ -12,6 +12,12 @@ export const ui: UiStrings = {
     community: 'BENDRUOMENĖ',
     world: 'PASAULIS',
   },
+  layerRoots: {
+    self: 'Kas aš esu?',
+    relationships: 'Kas aš esu su kitais?',
+    community: 'Kur yra mano vieta?',
+    world: 'Kokia mano atsakomybė?',
+  },
 }
 
 export const slides: Slide[] = [
@@ -264,7 +270,7 @@ export const slides: Slide[] = [
   {
     id: 'final-reveal',
     type: 'reveal',
-    title: 'Žmogaus būklė',
+    title: 'Holistic Humanism framework',
     body: '',
     diagramAction: { type: 'final-reveal' },
   },

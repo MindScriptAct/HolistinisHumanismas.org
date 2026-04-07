@@ -41,7 +41,7 @@ const { slides, ui } = Astro.props
     <p class="scroll-hint" id="scroll-hint">{ui.scrollHint} ↓</p>
   </div>
 
-  <DiagramStage slides={slides} layers={ui.layers} />
+  <DiagramStage slides={slides} layers={ui.layers} layerRoots={ui.layerRoots} />
   <NavControls totalSlides={slides.length} />
 </div>
 
@@ -65,7 +65,7 @@ const { slides, ui } = Astro.props
 
 /* ─── Slide area ─────────────────────────────────── */
 .slide-area {
-  flex: 0 0 70vh;
+  flex: 0 0 55%;
   position: relative;
   overflow: hidden;
 }
@@ -99,24 +99,25 @@ const { slides, ui } = Astro.props
 
 /* ─── Slide content typography ───────────────────── */
 .slide__part-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-ink-faint);
-  margin-bottom: 0.5rem;
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  margin-bottom: 1rem;
 }
 
 .slide__title {
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-size: clamp(3rem, 5vw, 4.8rem);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--color-ink);
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .slide--intro .slide__title,
 .slide--reveal .slide__title {
-  font-size: clamp(1.8rem, 3.5vw, 3rem);
+  font-size: clamp(3.4rem, 6vw, 5.5rem);
 }
 
 .slide--capstone .slide__title {
@@ -124,17 +125,17 @@ const { slides, ui } = Astro.props
 }
 
 .slide__subtitle {
-  font-size: 1rem;
+  font-size: 1.7rem;
   color: var(--color-ink-soft);
   font-style: italic;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .slide__body {
-  font-size: 1.05rem;
-  line-height: 1.75;
+  font-size: 1.7rem;
+  line-height: 1.65;
   color: var(--color-ink-soft);
-  max-width: 52ch;
+  max-width: 38ch;
 }
 
 /* ─── Scroll hint ────────────────────────────────── */

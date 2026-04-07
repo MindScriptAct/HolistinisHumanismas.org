@@ -4,9 +4,10 @@ import type { DiagramLayer, Slide } from '../i18n/types'
 interface Props {
   slides: Slide[]
   layers: Record<DiagramLayer, string>
+  layerRoots: Record<DiagramLayer, string>
 }
 
-const { slides, layers } = Astro.props
+const { slides, layers, layerRoots } = Astro.props
 
 const layerDomains: Record<DiagramLayer, string[]> = {
   self: [],
@@ -38,25 +39,25 @@ for (const slide of slides) {
       <div class="final-layer__chips">
         {layerDomains.world.map(d => <span data-domain={d}>{d}</span>)}
       </div>
-      <p class="final-layer__root">What Is My Responsibility?</p>
+      <p class="final-layer__root">{layerRoots.world}</p>
       <div class="final-layer final-layer--community" data-layer="community">
         <p class="final-layer__title">{layers.community}</p>
         <div class="final-layer__chips">
           {layerDomains.community.map(d => <span data-domain={d}>{d}</span>)}
         </div>
-        <p class="final-layer__root">Where Is My Place?</p>
+        <p class="final-layer__root">{layerRoots.community}</p>
         <div class="final-layer final-layer--bonds" data-layer="relationships">
           <p class="final-layer__title">{layers.relationships}</p>
           <div class="final-layer__chips">
             {layerDomains.relationships.map(d => <span data-domain={d}>{d}</span>)}
           </div>
-          <p class="final-layer__root">Who Am I With Others?</p>
+          <p class="final-layer__root">{layerRoots.relationships}</p>
           <div class="final-layer final-layer--self" data-layer="self">
             <p class="final-layer__title">{layers.self}</p>
             <div class="final-layer__chips">
               {layerDomains.self.map(d => <span data-domain={d}>{d}</span>)}
             </div>
-            <p class="final-layer__root">Who Am I?</p>
+            <p class="final-layer__root">{layerRoots.self}</p>
           </div>
         </div>
       </div>
@@ -67,7 +68,7 @@ for (const slide of slides) {
 <style>
   /* ─── Diagram Stage ─────────────────────────────── */
   .diagram-stage {
-    flex: 0 0 30vh;
+    flex: 0 0 45%;
     position: relative;
     overflow: hidden;
     border-top: 1px solid var(--color-border);
@@ -82,7 +83,7 @@ for (const slide of slides) {
     align-items: flex-end;     /* layers anchor to bottom during build */
     justify-content: center;
     padding: 0 4.5rem 0.5rem;
-    overflow: auto;
+    overflow: visible;         /* stage's overflow:hidden is the clip boundary */
   }
 
   /* Final slide: switch to centered layout */
@@ -112,23 +113,23 @@ for (const slide of slides) {
 
   /* Revealed: generate a styled box */
   .final-layer {
-    padding: 10px 14px 8px;
-    border-radius: 3px;
+    padding: 16px 20px 12px;
+    border-radius: 4px;
     width: 100%;
   }
 
   .final-layer--world.is-revealed     { background: var(--color-world-bg);     border: 2px solid var(--color-world-plank); }
-  .final-layer--community.is-revealed { background: var(--color-community-bg); border: 2px solid var(--color-community-plank); margin-top: 7px; }
-  .final-layer--bonds.is-revealed     { background: var(--color-bonds-bg);     border: 2px solid var(--color-bonds-plank);     margin-top: 7px; }
-  .final-layer--self.is-revealed      { background: var(--color-self-bg);      border: 2px solid var(--color-self-plank);      margin-top: 7px; }
+  .final-layer--community.is-revealed { background: var(--color-community-bg); border: 2px solid var(--color-community-plank); margin-top: 12px; }
+  .final-layer--bonds.is-revealed     { background: var(--color-bonds-bg);     border: 2px solid var(--color-bonds-plank);     margin-top: 12px; }
+  .final-layer--self.is-revealed      { background: var(--color-self-bg);      border: 2px solid var(--color-self-plank);      margin-top: 12px; }
 
   /* ─── Layer titles ──────────────────────────────── */
   .final-layer__title {
-    font-size: 0.85rem;
+    font-size: 1.5rem;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    margin-bottom: 7px;
+    margin-bottom: 12px;
     text-align: center;
     color: #000;
   }
@@ -137,15 +138,15 @@ for (const slide of slides) {
   .final-layer__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 8px;
     justify-content: center;
-    margin-bottom: 3px;
+    margin-bottom: 6px;
   }
 
   .final-layer__chips span {
-    padding: 3px 10px 4px;
-    border-radius: 2px;
-    font-size: 0.68rem;
+    padding: 5px 18px 6px;
+    border-radius: 3px;
+    font-size: 1.1rem;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
     display: inline-block;
     opacity: 0;
@@ -165,16 +166,20 @@ for (const slide of slides) {
   /* ─── Root question bars ────────────────────────── */
   .final-layer__root {
     display: block;
+    visibility: hidden; /* space reserved; shown when layer is completed */
     text-align: center;
-    font-size: 0.6rem;
-    letter-spacing: 0.14em;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
     font-style: italic;
-    padding: 4px 10px 5px;
+    padding: 7px 16px 9px;
     border-radius: 2px;
-    margin-top: 7px;
+    margin-top: 12px;
     width: 100%;
     box-sizing: border-box;
   }
+  /* Reveal root bar when the layer is completed */
+  .final-layer.is-complete > .final-layer__root { visibility: visible; }
+
   /* Direct-child selectors prevent inner layers inheriting outer plank colours */
   .final-layer--world     > .final-layer__root { background: var(--color-world-plank);     color: var(--color-world-plank-text); }
   .final-layer--community > .final-layer__root { background: var(--color-community-plank); color: var(--color-community-plank-text); }
