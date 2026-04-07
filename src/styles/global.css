@@ -103,3 +103,23 @@ html, body {
   height: calc(100vh - var(--titlebar-h));
   margin-top: var(--titlebar-h);
 }
+
+/* ─── Copyright footer ───────────────────────────── */
+.copyright {
+  position: fixed;
+  right: 0;
+  bottom: 2rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.copyright a {
+  color: var(--color-ink-faint);
+  pointer-events: auto;
+}

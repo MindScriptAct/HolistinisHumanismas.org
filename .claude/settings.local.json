@@ -22,7 +22,9 @@
       "Bash(/tmp/analysis.md:*)",
       "Read(//tmp/**)",
       "Bash(printf 'holistinishumanizmas.org')",
-      "mcp__Claude_Preview__preview_start"
+      "mcp__Claude_Preview__preview_start",
+      "Bash(git config:*)",
+      "Bash(/c/aHumanistSpace/HolistinisHumanismas.org/LICENSE:*)"
     ]
   }
 }
