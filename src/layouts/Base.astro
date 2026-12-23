@@ -28,10 +28,7 @@ const {
   <body>
     <header class="titlebar">
       <a href="/" class="titlebar__name">{title}</a>
-      <nav>
-        <a class="studio-link" href={Astro.currentLocale === 'en' ? '/en/studio/privacy/' : '/studio/privacy/'}>Studio</a>
-        <a href={langToggleHref} class="titlebar__lang">{langToggleLabel}</a>
-      </nav>
+      <a href={langToggleHref} class="titlebar__lang">{langToggleLabel}</a>
     </header>
     <main class="page">
       <slot />
@@ -43,11 +40,8 @@ const {
 </html>
 
 <style>
-  nav { display: flex; align-items: center; gap: 1rem; }
-  .studio-link { color: var(--color-ink-soft); text-underline-offset: .2em; }
   @media (max-width: 440px) {
     .titlebar { padding: 0 .85rem; }
     .titlebar__name { font-size: 1rem; letter-spacing: 0; }
-    nav { gap: .65rem; }
   }
 </style>
